@@ -47,6 +47,7 @@ UnitAI::UnitAI(Unit* unit, uint32 combatActions) :
     m_visibilityDistance(VISIBLE_RANGE),
     m_combatMovementStarted(false),
     m_dismountOnAggro(true),
+    m_aggroDismountEntry(0),
     m_meleeEnabled(true),
     m_combatOnlyRoot(false),
     m_reactState(REACT_AGGRESSIVE),
@@ -348,12 +349,18 @@ bool UnitAI::IsCombatMovement() const
     return !m_unit->hasUnitState(UNIT_STAT_NO_COMBAT_MOVEMENT);
 }
 
-void UnitAI::HandleMovementOnAttackStart(Unit* victim, bool targetChange) const
+void UnitAI::HandleMovementOnAttackStart(Unit* victim, bool targetChange)
 {
     if (!m_unit->hasUnitState(UNIT_STAT_CAN_NOT_REACT))
     {
-        if (m_dismountOnAggro)
-            m_unit->Unmount(); // all ais should unmount here
+        if (m_dismountOnAggro && m_unit->IsMounted()) // all ais should unmount here
+        {
+            // a mount from a spell is not remembered, only the spell can mount again
+            CreatureInfo const* mountInfo = m_unit->GetMountInfo();
+            if (mountInfo && !m_unit->HasAuraType(SPELL_AURA_MOUNTED))
+                m_aggroDismountEntry = mountInfo->Entry;
+            m_unit->Unmount();
+        }
 
         MotionMaster* creatureMotion = m_unit->GetMotionMaster();
 

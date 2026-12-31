@@ -76,7 +76,7 @@ namespace Taxi
     {
         public:
             explicit Tracker(Player& owner) :
-                m_owner(owner), m_state(TRACKER_EMPTY), m_cost(0), m_displayId(0), m_location(nullptr), m_locationIndex(0), m_resumeIndex(0), m_debug(false) {}
+                m_owner(owner), m_state(TRACKER_EMPTY), m_cost(0), m_mountEntry(0), m_location(nullptr), m_locationIndex(0), m_resumeIndex(0), m_debug(false) {}
 
             // Disable funny ctors
             Tracker(Tracker const&) = delete;
@@ -107,8 +107,8 @@ namespace Taxi
             /// Get total cost of the entire ride with all routes included
             uint32 GetCostTotal() const { return m_cost; }
 
-            /// Get flying mount displayid for the entire ride (in effect until logout)
-            uint32 GetMountDisplayId() const { return m_displayId; }
+            /// Get flying mount creature entry for the entire ride (in effect until logout)
+            uint32 GetMountEntry() const { return m_mountEntry; }
 
             /// Get the last tracked waypoint on the current taxi spline
             Waypoint GetCurrentWaypoint() const { return m_location; }
@@ -142,7 +142,7 @@ namespace Taxi
             Player& m_owner;
             TrackerState m_state;
             uint32 m_cost;
-            uint32 m_displayId;
+            uint32 m_mountEntry;
             Waypoint m_location;
             size_t m_locationIndex;
             size_t m_resumeIndex;

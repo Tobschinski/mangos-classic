@@ -670,9 +670,9 @@ void ObjectMgr::LoadCreatureAddons(SQLStorage& creatureaddons, char const* entry
 
         if (addon->mount)
         {
-            if (!sCreatureDisplayInfoStore.LookupEntry(addon->mount))
+            if (!GetCreatureTemplate(addon->mount))
             {
-                sLog.outErrorDb("Creature (%s %u) have invalid displayInfoId for mount (%u) defined in `%s`.", entryName, addon->guidOrEntry, addon->mount, creatureaddons.GetTableName());
+                sLog.outErrorDb("Creature (%s %u) have invalid creature entry for mount (%u) defined in `%s`.", entryName, addon->guidOrEntry, addon->mount, creatureaddons.GetTableName());
                 const_cast<CreatureDataAddon*>(addon)->mount = 0;
             }
         }
@@ -6506,7 +6506,7 @@ void ObjectMgr::GetTaxiPath(uint32 source, uint32 destination, uint32& path, uin
     path = dest_i->second.ID;
 }
 
-uint32 ObjectMgr::GetTaxiMountDisplayId(uint32 id, Team team) const
+uint32 ObjectMgr::GetTaxiMountEntry(uint32 id, Team team) const
 {
     uint16 mount_entry = 0;
 
@@ -6528,11 +6528,7 @@ uint32 ObjectMgr::GetTaxiMountDisplayId(uint32 id, Team team) const
         }
     }
 
-    CreatureInfo const* mount_info = GetCreatureTemplate(mount_entry);
-    if (!mount_info)
-        return 0;
-
-    return Creature::ChooseDisplayId(mount_info);
+    return GetCreatureTemplate(mount_entry) ? mount_entry : 0;
 }
 
 void ObjectMgr::LoadAreaTriggerTeleports()

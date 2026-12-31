@@ -1646,11 +1646,8 @@ void Aura::HandleAuraMounted(bool apply, bool Real)
             return;
         }
 
-        uint32 display_id = Creature::ChooseDisplayId(ci);
-
-        m_modifier.m_amount = display_id;
-
-        target->Mount(display_id, this);
+        if (target->Mount(ci->Entry, this))
+            m_modifier.m_amount = target->GetMountID();
     }
     else
     {

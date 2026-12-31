@@ -170,7 +170,7 @@ enum
     NPC_TIRION_FORDRING             = 12126,
     NPC_CRIMSON_ELITE               = 12128,
 
-    MODEL_TAELAN_MOUNT              = 239,
+    NPC_TAELAN_MOUNT                = 12054,
 
     // quests
     QUEST_ID_SCARLET_SUBTERFUGE     = 5862,
@@ -193,7 +193,7 @@ static const DialogueEntry aScarletDialogue[] =
     // In Dreams event dialogue
     {SAY_EXIT_KEEP,                 NPC_TAELAN_FORDRING,        6000},
     {EMOTE_MOUNT,                   NPC_TAELAN_FORDRING,        4000},
-    {MODEL_TAELAN_MOUNT,            0,                          0},
+    {NPC_TAELAN_MOUNT,              0,                          0},
     {SAY_REACH_TOWER,               NPC_TAELAN_FORDRING,        2000},
     {SAY_ISILLIEN_1,                NPC_ISILLIEN,               5000},
     {SAY_ISILLIEN_2,                NPC_TAELAN_FORDRING,        4000},
@@ -301,7 +301,7 @@ struct npc_taelan_fordringAI: public npc_escortAI, private DialogueHelper
         else
         {
             if (m_hasMount)
-                m_creature->Mount(MODEL_TAELAN_MOUNT);
+                m_creature->Mount(NPC_TAELAN_MOUNT);
 
             npc_escortAI::EnterEvadeMode();
         }
@@ -460,11 +460,11 @@ struct npc_taelan_fordringAI: public npc_escortAI, private DialogueHelper
             case SAY_SCARLET_COMPLETE_2:
                 m_creature->SetFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_QUESTGIVER);
                 break;
-            case MODEL_TAELAN_MOUNT:
+            case NPC_TAELAN_MOUNT:
                 // mount when outside
                 m_hasMount = true;
                 SetEscortPaused(false);
-                m_creature->Mount(MODEL_TAELAN_MOUNT);
+                m_creature->Mount(NPC_TAELAN_MOUNT);
                 break;
             case SAY_REACH_TOWER:
                 // start fight event

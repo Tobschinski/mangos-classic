@@ -147,7 +147,7 @@ Creature::Creature(CreatureSubtype subtype) : Unit(),
     m_settings(this),
     m_countSpawns(false),
     m_creatureGroup(nullptr), m_imposedCooldown(false), m_delayedPetSpells(false), m_healthMultiplier(1.f), m_damageMultiplier(1.f), m_baseAP(0), m_baseRAP(0),
-    m_creatureInfo(nullptr), m_mountInfo(nullptr)
+    m_creatureInfo(nullptr)
 {
     m_valuesCount = UNIT_END;
 
@@ -1607,19 +1607,35 @@ void Creature::ClearCreatureGroup()
     m_creatureGroup = nullptr;
 }
 
-void Creature::SetMountInfo(CreatureInfo const* info)
+bool Creature::Mount(uint32 creatureEntry, const Aura* aura/* = nullptr*/)
 {
-    if (info)
-    {
-        if (info->SpeedRun)
-            SetBaseRunSpeed(info->SpeedRun);
-    }
-    else if (GetCreatureInfo()->SpeedRun)
-        SetBaseRunSpeed(GetCreatureInfo()->SpeedRun);
-    else
-        UpdateModelData();
+    if (!Unit::Mount(creatureEntry, aura))
+        return false;
 
-    m_mountInfo = info;
+    SetBaseRunSpeed(1.f, false); // 1.f is only the fallback, the real speed is chosen inside
+    UpdateSpeed(MOVE_RUN, true);
+    return true;
+}
+
+bool Creature::Unmount(const Aura* aura/* = nullptr*/)
+{
+    if (!Unit::Unmount(aura))
+        return false;
+
+    SetBaseRunSpeed(1.f, false); // 1.f is only the fallback, the real speed is chosen inside
+    UpdateSpeed(MOVE_RUN, true);
+    return true;
+}
+
+float Creature::GetMountRunSpeed() const
+{
+    // with a mount aura the speed comes from the aura
+    if (!IsMounted() || HasAuraType(SPELL_AURA_MOUNTED))
+        return 0.f;
+
+    // in the 1.13 sniffs riders have the speed of the mount model, not of the mount creature
+    CreatureModelData const* modelData = ObjectMgr::GetCreatureModelData(GetMountID());
+    return modelData ? modelData->SpeedRun : 0.f;
 }
 
 void Creature::TriggerDelayedPetSpells()
@@ -3001,8 +3017,9 @@ void Creature::SetBaseRunSpeed(float speed, bool force)
     float newSpeed = speed;
     if (!force)
     {
-        if (m_mountInfo && m_mountInfo->SpeedRun) // mount precedes everything
-            newSpeed = m_mountInfo->SpeedRun;
+        float mountSpeed = GetMountRunSpeed();
+        if (mountSpeed > 0) // mount precedes everything
+            newSpeed = mountSpeed;
         else if (m_creatureInfo->SpeedRun) // Creature template should still override
             newSpeed = m_creatureInfo->SpeedRun;
         else if (m_modelRunSpeed > 0)

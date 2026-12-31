@@ -136,14 +136,14 @@ bool Tracker::AddRoute(const TaxiPathEntry *entry, float discountMulti /*= 0.0f*
 
     const bool commercial = discountMulti > 0.0f;
 
-    // Can't add taxi path without mount display id unless specified otherwise
-    uint32 displayId = sObjectMgr.GetTaxiMountDisplayId(entry->from, m_owner.GetTeam());
-    if (requireModel && !displayId)
+    // Can't add taxi path without mount creature unless specified otherwise
+    uint32 mountEntry = sObjectMgr.GetTaxiMountEntry(entry->from, m_owner.GetTeam());
+    if (requireModel && !mountEntry)
         return false;
 
     // Use first route's mount appearance for the entirety of the flight
-    if (!m_displayId)
-        m_displayId = displayId;
+    if (!m_mountEntry)
+        m_mountEntry = mountEntry;
 
     if (commercial)
     {
@@ -309,7 +309,7 @@ bool Tracker::Clear(bool forced)
         return false;
     m_routes.clear();
     m_cost = 0;
-    m_displayId = 0;
+    m_mountEntry = 0;
     m_atlas.clear();
     m_location = nullptr;
     m_locationIndex = 0;
@@ -366,7 +366,7 @@ bool Tracker::UpdateRoute(const TaxiPathNodeEntry* entry, PathID& start, PathID&
         if (m_routes.empty())
         {
             m_state = TRACKER_EMPTY;
-            m_displayId = 0;
+            m_mountEntry = 0;
         }
         return true;
     }

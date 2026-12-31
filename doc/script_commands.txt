@@ -300,10 +300,8 @@ Defining a buddy could be done in several way:
                                             * datalong=creature entry/modelid (depend on data_flags) OR 0 to demorph
                                             * data_flags & SCRIPT_FLAG_COMMAND_ADDITIONAL: use datalong value as modelid explicit
 
-24 SCRIPT_COMMAND_MOUNT_TO_ENTRY_OR_MODEL   resultingSource = Creature
-                                            * datalong=creature entry/modelid (depend on data_flags) OR 0 to dismount
-                                            * datalong2=bool 0=no, 1=yes, change speed to creature entry run speed in DB
-                                            * data_flags & SCRIPT_FLAG_COMMAND_ADDITIONAL: use datalong value as modelid explicit
+24 SCRIPT_COMMAND_MOUNT                     resultingSource = Creature
+                                            * datalong=creature entry OR 0 to dismount
 
 25 SCRIPT_COMMAND_SET_RUN                   resultingSource = Creature
                                             * datalong= bool 0=off, 1=on

@@ -95,7 +95,7 @@ enum
     SAY_ERANIKUS_DEFEAT_3       = -1000696,
     EMOTE_ERANIKUS_REDEEM       = -1000697,        // world emote before WotLK
 
-    PRIESTESS_MOUNT_ID          = 9695,
+    NPC_PRIESTESS_MOUNT         = 10322,
 
     EMOTE_TYRANDE_KNEEL         = -1000698,
     SAY_TYRANDE_REDEEMED        = -1000699,
@@ -627,7 +627,7 @@ struct boss_eranikusAI : public ScriptedAI
         {
             m_creature->GetRandomPoint(tyrandeLocations[0].x, tyrandeLocations[0].y, tyrandeLocations[0].z, 10.0f, fX, fY, fZ);
             if (Creature* priestess = m_creature->SummonCreature(NPC_ELUNE_PRIESTESS, fX, fY, fZ, 0.0f, TEMPSPAWN_CORPSE_DESPAWN, 0))
-                priestess->Mount(PRIESTESS_MOUNT_ID);
+                priestess->Mount(NPC_PRIESTESS_MOUNT);
         }
     }
 
@@ -829,7 +829,7 @@ struct boss_eranikusAI : public ScriptedAI
                 case 50:
                     // Summon Tyrande - she enters the fight this time
                     if (Creature* tyrande = m_creature->SummonCreature(NPC_TYRANDE_WHISPERWIND, tyrandeLocations[0].x, tyrandeLocations[0].y, tyrandeLocations[0].z, 0, TEMPSPAWN_CORPSE_DESPAWN, 0))
-                        tyrande->Mount(PRIESTESS_MOUNT_ID);
+                        tyrande->Mount(NPC_PRIESTESS_MOUNT);
                     m_healthCheck = 35;
                     break;
                 case 35:

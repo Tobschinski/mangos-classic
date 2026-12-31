@@ -1121,19 +1121,10 @@ bool CreatureEventAI::ProcessAction(CreatureEventAI_Action const& action, uint32
             SetDeathPrevention(action.deathPrevention.state);
             break;
         }
-        case ACTION_T_MOUNT_TO_ENTRY_OR_MODEL:
+        case ACTION_T_MOUNT:
         {
-            if (action.mount.creatureId || action.mount.modelId)
-            {
-                // set model based on entry from creature_template
-                if (action.mount.creatureId)
-                {
-                    m_creature->MountEntry(action.mount.creatureId);
-                }
-                // if no param1, then use value from param2 (modelId)
-                else
-                    m_creature->Mount(action.mount.modelId);
-            }
+            if (action.mount.creatureId)
+                m_creature->Mount(action.mount.creatureId);
             else
                 m_creature->Unmount();
 

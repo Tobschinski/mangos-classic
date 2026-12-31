@@ -131,7 +131,7 @@ enum EventAI_ActionType
     ACTION_T_SET_SHEATH                 = 40,               // Sheath (0-passive,1-melee,2-ranged)
     ACTION_T_FORCE_DESPAWN              = 41,               // Delay (0-instant despawn)
     ACTION_T_SET_DEATH_PREVENTION       = 42,               // 0-off/1-on
-    ACTION_T_MOUNT_TO_ENTRY_OR_MODEL    = 43,               // Creature_template entry(param1) OR ModelId (param2) (or 0 for both to unmount)
+    ACTION_T_MOUNT                      = 43,               // Creature_template entry(param1) (or 0 to unmount)
     ACTION_T_CHANCED_TEXT               = 44,               // Chance to display the text, TextId1, optionally TextId2. If more than just TextId1 is defined, randomize. Values are broadcast_text Ids.
     ACTION_T_THROW_AI_EVENT             = 45,               // EventType, Radius, Target
     ACTION_T_SET_THROW_MASK             = 46,               // EventTypeMask, unused, unused
@@ -455,11 +455,10 @@ struct CreatureEventAI_Action
         {
             uint32 state;
         } deathPrevention;
-        // ACTION_T_MOUNT_TO_ENTRY_OR_MODEL                 = 43
+        // ACTION_T_MOUNT                                   = 43
         struct
         {
-            uint32 creatureId;                              // set one from fields (or 0 for both to dismount)
-            uint32 modelId;
+            uint32 creatureId;                              // 0 to dismount
         } mount;
         // ACTION_T_CHANCED_TEXT                            = 44
         struct

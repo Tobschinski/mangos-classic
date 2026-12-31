@@ -332,7 +332,7 @@ enum SplineFlags
 struct CreatureDataAddon
 {
     uint32 guidOrEntry;
-    uint32 mount;
+    uint32 mount;                                           // creature_template entry
     uint8  standState;
     uint8  sheath_state;                                    // SheathState
     uint32 emote;
@@ -945,8 +945,9 @@ class Creature : public Unit
         ObjectGuid GetKillerGuid() const { return m_killer; }
         void SetKillerGuid(ObjectGuid guid) { m_killer = guid; }
 
-        CreatureInfo const* GetMountInfo() const override{ return m_mountInfo; }
-        void SetMountInfo(CreatureInfo const* info) override;
+        bool Mount(uint32 creatureEntry, const Aura* aura = nullptr) override;
+        bool Unmount(const Aura* aura = nullptr) override;
+        float GetMountRunSpeed() const;
 
         void SetModelRunSpeed(float runSpeed) override { m_modelRunSpeed = runSpeed; }
 
@@ -1042,7 +1043,6 @@ class Creature : public Unit
         GridReference<Creature> m_gridRef;
         CreatureInfo const* m_creatureInfo;
 
-        CreatureInfo const* m_mountInfo;
         float m_modelRunSpeed;
 };
 

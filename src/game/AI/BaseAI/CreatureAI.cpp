@@ -119,13 +119,16 @@ void CreatureAI::DamageTaken(Unit* dealer, uint32& damage, DamageEffectType dama
 
 void CreatureAI::JustReachedHome()
 {
-    if (m_dismountOnAggro)
-        if (CreatureInfo const* mountInfo = m_creature->GetMountInfo())
-            m_creature->Mount(Creature::ChooseDisplayId(mountInfo));
+    if (m_aggroDismountEntry)
+    {
+        m_creature->Mount(m_aggroDismountEntry);
+        m_aggroDismountEntry = 0;
+    }
 }
 
 void CreatureAI::JustRespawned()
 {
+    m_aggroDismountEntry = 0;
     ResetAllTimers();
     Reset();
 }

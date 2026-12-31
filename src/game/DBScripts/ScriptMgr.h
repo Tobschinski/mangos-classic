@@ -71,8 +71,7 @@ enum ScriptCommand                                          // resSource, resTar
     // datalong=factionId, datalong2=faction_flags
     SCRIPT_COMMAND_MORPH_TO_ENTRY_OR_MODEL  = 23,           // resSource = Creature, datalong=creature entry/modelid
     // data_flags &  SCRIPT_FLAG_COMMAND_ADDITIONAL = use datalong value as modelid explicit
-    SCRIPT_COMMAND_MOUNT_TO_ENTRY_OR_MODEL  = 24,           // resSource = Creature, datalong=creature entry/modelid
-    // data_flags &  SCRIPT_FLAG_COMMAND_ADDITIONAL = use datalong value as modelid explicit
+    SCRIPT_COMMAND_MOUNT                    = 24,           // resSource = Creature, datalong=creature entry (or 0 to dismount)
     SCRIPT_COMMAND_SET_RUN                  = 25,           // resSource = Creature
     // datalong= bool 0=off, 1=on
     SCRIPT_COMMAND_ATTACK_START             = 26,           // resSource = Creature, resTarget = Unit
@@ -317,10 +316,9 @@ struct ScriptInfo
             uint32 empty1;                                  // datalong2
         } morph;
 
-        struct                                              // SCRIPT_COMMAND_MOUNT_TO_ENTRY_OR_MODEL (24)
+        struct                                              // SCRIPT_COMMAND_MOUNT (24)
         {
-            uint32 creatureOrModelEntry;                    // datalong
-            uint32 speedChange;                             // datalong2
+            uint32 creatureEntry;                           // datalong
         } mount;
 
         struct                                              // SCRIPT_COMMAND_SET_RUN (25)
@@ -596,7 +594,6 @@ struct ScriptInfo
             case SCRIPT_COMMAND_CREATE_ITEM:
             case SCRIPT_COMMAND_MOVEMENT:
             case SCRIPT_COMMAND_MORPH_TO_ENTRY_OR_MODEL:
-            case SCRIPT_COMMAND_MOUNT_TO_ENTRY_OR_MODEL:
             case SCRIPT_COMMAND_TERMINATE_SCRIPT:
             case SCRIPT_COMMAND_TERMINATE_COND:
             case SCRIPT_COMMAND_SET_FACING:

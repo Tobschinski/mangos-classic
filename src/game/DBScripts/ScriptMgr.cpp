@@ -590,23 +590,12 @@ void ScriptMgr::LoadScripts(ScriptMapType scriptType)
 
                 break;
             }
-            case SCRIPT_COMMAND_MOUNT_TO_ENTRY_OR_MODEL:    // 24
+            case SCRIPT_COMMAND_MOUNT:                      // 24
             {
-                if (tmp.data_flags & SCRIPT_FLAG_COMMAND_ADDITIONAL)
+                if (tmp.mount.creatureEntry && !ObjectMgr::GetCreatureTemplate(tmp.mount.creatureEntry))
                 {
-                    if (tmp.mount.creatureOrModelEntry && !sCreatureDisplayInfoStore.LookupEntry(tmp.mount.creatureOrModelEntry))
-                    {
-                        sLog.outErrorDb("Table `%s` has datalong2 = %u in SCRIPT_COMMAND_MOUNT_TO_ENTRY_OR_MODEL for script id %u, but this model does not exist, skipping", tablename, tmp.mount.creatureOrModelEntry, tmp.id);
-                        continue;
-                    }
-                }
-                else
-                {
-                    if (tmp.mount.creatureOrModelEntry && !ObjectMgr::GetCreatureTemplate(tmp.mount.creatureOrModelEntry))
-                    {
-                        sLog.outErrorDb("Table `%s` has datalong2 = %u in SCRIPT_COMMAND_MOUNT_TO_ENTRY_OR_MODEL for script id %u, but this creature_template does not exist, skipping", tablename, tmp.mount.creatureOrModelEntry, tmp.id);
-                        continue;
-                    }
+                    sLog.outErrorDb("Table `%s` has datalong = %u in SCRIPT_COMMAND_MOUNT for script id %u, but this creature_template does not exist, skipping", tablename, tmp.mount.creatureEntry, tmp.id);
+                    continue;
                 }
 
                 break;
@@ -2428,33 +2417,16 @@ bool ScriptAction::ExecuteDbscriptCommand(WorldObject* pSource, WorldObject* pTa
 
             break;
         }
-        case SCRIPT_COMMAND_MOUNT_TO_ENTRY_OR_MODEL:        // 24
+        case SCRIPT_COMMAND_MOUNT:                          // 24
         {
             if (LogIfNotCreature(pSource))
                 break;
 
             Creature* creatureSource = static_cast<Creature*>(pSource);
-            if (m_script->mount.speedChange) // new flow
-            {
-                if (m_script->mount.creatureOrModelEntry)
-                    creatureSource->MountEntry(m_script->mount.creatureOrModelEntry);
-                else
-                    creatureSource->UnmountEntry();
-            }
+            if (m_script->mount.creatureEntry)
+                creatureSource->Mount(m_script->mount.creatureEntry);
             else
-            {
-                if (!m_script->mount.creatureOrModelEntry)
-                    creatureSource->Unmount();
-                else if (m_script->data_flags & SCRIPT_FLAG_COMMAND_ADDITIONAL)
-                    creatureSource->Mount(m_script->mount.creatureOrModelEntry);
-                else
-                {
-                    CreatureInfo const* ci = ObjectMgr::GetCreatureTemplate(m_script->mount.creatureOrModelEntry);
-                    uint32 display_id = Creature::ChooseDisplayId(ci);
-
-                    creatureSource->Mount(display_id);
-                }
-            }
+                creatureSource->Unmount();
 
             break;
         }

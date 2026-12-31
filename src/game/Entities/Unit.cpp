@@ -431,6 +431,8 @@ Unit::Unit() :
     m_baseSpeedWalk = 1.f;
     m_baseSpeedRun = 1.f;
 
+    m_mountInfo = nullptr;
+
     m_comboPoints = 0;
 
     m_aoeImmune = false;
@@ -7781,36 +7783,23 @@ float Unit::GetPPMProcChance(uint32 WeaponSpeed, float PPM) const
     return WeaponSpeed * PPM / 600.0f;                      // result is chance in percents (probability = Speed_in_sec * (PPM / 60))
 }
 
-bool Unit::MountEntry(uint32 templateEntry, const Aura* aura)
+bool Unit::Mount(uint32 creatureEntry, const Aura* aura/* = nullptr*/)
 {
-    CreatureInfo const* ci = ObjectMgr::GetCreatureTemplate(templateEntry);
-    uint32 display_id = Creature::ChooseDisplayId(ci);
+    CreatureInfo const* mountInfo = ObjectMgr::GetCreatureTemplate(creatureEntry);
+    if (!mountInfo)
+        return false;
 
-    SetMountInfo(ci);
-
-    return Mount(display_id, aura);
-}
-
-bool Unit::UnmountEntry(const Aura* aura)
-{
-    SetMountInfo(nullptr);
-    return Unmount(aura);
-}
-
-bool Unit::Mount(uint32 displayid, const Aura* aura/* = nullptr*/)
-{
     // Custom mount (non-aura such as taxi or command) overwrites aura mounts
-    if (!displayid || (IsMounted() && aura && uint32(aura->GetAmount()) != GetMountID()))
+    if (IsMounted() && aura && mountInfo != m_mountInfo)
+        return false;
+
+    uint32 displayId = Creature::ChooseDisplayId(mountInfo);
+    if (!displayId)
         return false;
 
     RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_MOUNTING);
-    SetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID, displayid);
-
-    if (GetMountInfo())
-    {
-        SetBaseRunSpeed(1.f); // overriden inside
-        UpdateSpeed(MOVE_RUN, true);
-    }
+    SetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID, displayId);
+    m_mountInfo = mountInfo;
     return true;
 }
 
@@ -7821,13 +7810,7 @@ bool Unit::Unmount(const Aura* aura/* = nullptr*/)
 
     RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_DISMOUNT);
     SetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID, 0);
-
-    if (GetMountInfo())
-    {
-        SetBaseRunSpeed(1.f); // overriden inside
-        UpdateSpeed(MOVE_RUN, true);
-    }
-
+    m_mountInfo = nullptr;
     return true;
 }
 

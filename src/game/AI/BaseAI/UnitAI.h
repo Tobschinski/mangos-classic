@@ -439,7 +439,7 @@ class UnitAI : public CombatActions
         bool CanTriggerStealthAlert(Unit* who, float attackRadius) const;
         bool IsBeyondStealthDetection(Unit* who) const;
 
-        virtual void HandleMovementOnAttackStart(Unit* victim, bool targetChange) const;
+        virtual void HandleMovementOnAttackStart(Unit* victim, bool targetChange);
 
 
         // TODO: Implement proper casterAI in EAI and remove this from Leotheras script
@@ -600,6 +600,7 @@ class UnitAI : public CombatActions
         bool m_combatMovementStarted;
 
         bool m_dismountOnAggro;
+        uint32 m_aggroDismountEntry;                      // creature entry of the mount left on aggro, mounted again at home
 
         bool m_meleeEnabled;                              // If we allow melee auto attack
         bool m_combatOnlyRoot;

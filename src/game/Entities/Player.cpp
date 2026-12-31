@@ -1788,9 +1788,9 @@ bool Player::BuildEnumData(QueryResult* result, WorldPacket& p_data)
     return true;
 }
 
-bool Player::Mount(uint32 displayid, const Aura* aura/* = nullptr*/)
+bool Player::Mount(uint32 creatureEntry, const Aura* aura/* = nullptr*/)
 {
-    if (!Unit::Mount(displayid, aura))
+    if (!Unit::Mount(creatureEntry, aura))
         return false;
 
     // Custom mount (non-aura such as taxi or command) or in flight: unsummon any pet
@@ -3009,6 +3009,7 @@ void Player::InitStatsForLevel(bool reapplyMods)
 
     // cleanup mounted state (it will set correctly at aura loading if player saved at mount.
     SetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID, 0);
+    m_mountInfo = nullptr;
 
     // cleanup unit flags (will be re-applied if need at aura load).
     RemoveFlag(UNIT_FIELD_FLAGS,
@@ -17417,7 +17418,7 @@ void Player::OnTaxiFlightSplineStart(const TaxiPathNodeEntry* node)
         UpdateClientControl(this, false);
 
     if (sTaxiPathStore.LookupEntry(node->path))
-        Mount(m_taxiTracker.GetMountDisplayId());
+        Mount(m_taxiTracker.GetMountEntry());
 
     getHostileRefManager().updateOnlineOfflineState(false);
 

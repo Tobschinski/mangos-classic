@@ -187,7 +187,7 @@ bool ChatHandler::HandleGMCommand(char* args)
     return true;
 }
 
-// Acquire random unusual land mount or visually mount displayid or selected creature
+// Acquire random unusual land mount or visually mount creature entry or selected creature
 bool ChatHandler::HandleGMMountUpCommand(char* args)
 {
     if (*args)
@@ -198,7 +198,7 @@ bool ChatHandler::HandleGMMountUpCommand(char* args)
             {
                 if (unit->GetTypeId() == TYPEID_UNIT)
                 {
-                    m_session->GetPlayer()->Mount(unit->GetDisplayId());
+                    m_session->GetPlayer()->Mount(unit->GetEntry());
                     return true;
                 }
             }
@@ -209,15 +209,12 @@ bool ChatHandler::HandleGMMountUpCommand(char* args)
         }
         else
         {
-            uint32 displayid;
+            uint32 creatureEntry;
 
-            if (ExtractUInt32(&args, displayid))
+            if (ExtractUInt32(&args, creatureEntry))
             {
-                if (sCreatureDisplayInfoStore.LookupEntry(displayid))
-                {
-                    m_session->GetPlayer()->Mount(displayid);
+                if (m_session->GetPlayer()->Mount(creatureEntry))
                     return true;
-                }
 
                 SendSysMessage(LANG_BAD_VALUE);
                 SetSentErrorMessage(true);
